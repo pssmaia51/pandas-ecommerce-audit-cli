@@ -1,0 +1,274 @@
+<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'><title>Relatório EDA — E-commerce</title><style>body{font-family:Arial,sans-serif;margin:28px;color:#1f2937;}section{margin-top:24px;}table{border-collapse:collapse;}th,td{padding:6px 10px;border:1px solid #d1d5db;text-align:right;}th:first-child,td:first-child{text-align:left;background:#f9fafb;}th{background:#f3f4f6;}</style></head><body><h1>Relatório de Vendas — vendas_cenario_2.csv</h1><p>Base oficial exclui outliers; simulações A e B rodam em cópias isoladas.</p><section><h2>KPIs de Receita e Auditoria</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Valor_R$</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Bruto tipado</th>
+      <td>75113.4</td>
+    </tr>
+    <tr>
+      <th>Oficial válido (sem outlier)</th>
+      <td>19624.4</td>
+    </tr>
+    <tr>
+      <th>Entregue (sem outlier)</th>
+      <td>12666.9</td>
+    </tr>
+    <tr>
+      <th>Pendente em risco (sem outlier)</th>
+      <td>5592.5</td>
+    </tr>
+    <tr>
+      <th>Inflação por outlier</th>
+      <td>55489.0</td>
+    </tr>
+  </tbody>
+</table></section>
+<section><h2>Comparativo de Cenários (Auditoria e Simulações)</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Pedidos_com_Receita</th>
+      <th>Receita_Total_R$</th>
+      <th>Delta_vs_Oficial_R$</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0. Bruto tipado (inclui outlier)</th>
+      <td>22</td>
+      <td>75113.4</td>
+      <td>55489.0</td>
+    </tr>
+    <tr>
+      <th>1. Base oficial (exclui outlier)</th>
+      <td>20</td>
+      <td>19624.4</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>2. Simulação A (ajustes de preço)</th>
+      <td>22</td>
+      <td>28414.3</td>
+      <td>8789.9</td>
+    </tr>
+    <tr>
+      <th>3. Simulação B (preço + quantidade)</th>
+      <td>23</td>
+      <td>29614.1</td>
+      <td>9989.7</td>
+    </tr>
+  </tbody>
+</table></section>
+<section><h2>Tendência Diária de Vendas</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Pedidos_Validos</th>
+      <th>Receita_Diaria</th>
+    </tr>
+    <tr>
+      <th>data_pedido</th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2026-12-06</th>
+      <td>2</td>
+      <td>2429.5</td>
+    </tr>
+    <tr>
+      <th>2026-12-07</th>
+      <td>3</td>
+      <td>4138.0</td>
+    </tr>
+    <tr>
+      <th>2026-12-08</th>
+      <td>3</td>
+      <td>3729.4</td>
+    </tr>
+    <tr>
+      <th>2026-12-09</th>
+      <td>1</td>
+      <td>460.0</td>
+    </tr>
+    <tr>
+      <th>2026-12-10</th>
+      <td>3</td>
+      <td>2044.5</td>
+    </tr>
+    <tr>
+      <th>2026-12-11</th>
+      <td>3</td>
+      <td>1559.3</td>
+    </tr>
+    <tr>
+      <th>2026-12-12</th>
+      <td>2</td>
+      <td>915.0</td>
+    </tr>
+    <tr>
+      <th>2026-12-13</th>
+      <td>2</td>
+      <td>2549.0</td>
+    </tr>
+    <tr>
+      <th>2026-12-14</th>
+      <td>1</td>
+      <td>1799.7</td>
+    </tr>
+  </tbody>
+</table></section>
+<section><h2>Receita por Categoria</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Pedidos_Validos</th>
+      <th>Unidades</th>
+      <th>Receita_Total</th>
+      <th>Pct_Receita</th>
+    </tr>
+    <tr>
+      <th>categoria</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Eletrônicos</th>
+      <td>10</td>
+      <td>27</td>
+      <td>11645.8</td>
+      <td>59.3</td>
+    </tr>
+    <tr>
+      <th>Móveis</th>
+      <td>4</td>
+      <td>7</td>
+      <td>4819.7</td>
+      <td>24.6</td>
+    </tr>
+    <tr>
+      <th>Acessórios</th>
+      <td>3</td>
+      <td>10</td>
+      <td>1684.5</td>
+      <td>8.6</td>
+    </tr>
+    <tr>
+      <th>Livros</th>
+      <td>3</td>
+      <td>15</td>
+      <td>1474.4</td>
+      <td>7.5</td>
+    </tr>
+  </tbody>
+</table></section>
+<section><h2>Top 5 Produtos por Quantidade</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Unidades</th>
+    </tr>
+    <tr>
+      <th>produto</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Mouse Gamer RGB</th>
+      <td>9</td>
+    </tr>
+    <tr>
+      <th>Livro Pandas Prático</th>
+      <td>6</td>
+    </tr>
+    <tr>
+      <th>SSD NVMe 1TB</th>
+      <td>6</td>
+    </tr>
+    <tr>
+      <th>Livro Estatística</th>
+      <td>5</td>
+    </tr>
+    <tr>
+      <th>Suporte Articulado</th>
+      <td>5</td>
+    </tr>
+  </tbody>
+</table></section>
+<section><h2>Top 5 Produtos por Receita</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Receita_R$</th>
+    </tr>
+    <tr>
+      <th>produto</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Monitor Ultrawide 29</th>
+      <td>4197.0</td>
+    </tr>
+    <tr>
+      <th>Cadeira Ergonômica</th>
+      <td>3450.0</td>
+    </tr>
+    <tr>
+      <th>SSD NVMe 1TB</th>
+      <td>2520.0</td>
+    </tr>
+    <tr>
+      <th>Headset Noise Cancelling</th>
+      <td>1799.7</td>
+    </tr>
+    <tr>
+      <th>Mouse Gamer RGB</th>
+      <td>1349.1</td>
+    </tr>
+  </tbody>
+</table></section>
+<section><h2>Status de Entrega (%)</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Pct_Pedidos</th>
+      <th>Qtd_Pedidos</th>
+    </tr>
+    <tr>
+      <th>status</th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Entregue</th>
+      <td>70.8</td>
+      <td>17</td>
+    </tr>
+    <tr>
+      <th>Pendente</th>
+      <td>20.8</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <th>Cancelado</th>
+      <td>8.3</td>
+      <td>2</td>
+    </tr>
+  </tbody>
+</table></section><h2>Gráficos Gerados</h2><p><img src='tendencia_diaria_receita.png' alt='Tendência diária' style='max-width:720px;'></p><p><img src='status_entrega_pct.png' alt='Status de entrega' style='max-width:540px;'></p></body></html>

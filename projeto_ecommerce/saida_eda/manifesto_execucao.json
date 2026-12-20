@@ -1,0 +1,31 @@
+{
+  "executado_em": "2026-12-20T14:05:45",
+  "arquivo_origem": "C:\\DSA\\Cap09\\Meus-Documentos\\projeto_ecommerce\\vendas_brutas.csv",
+  "auditoria": {
+    "linhas_brutas": 12,
+    "linhas_limpas": 11,
+    "duplicatas_removidas": 1,
+    "datas_invalidas_nat": 0,
+    "limite_preco_efetivo": 3530.3,
+    "qtd_outliers": 1,
+    "qtd_sem_receita": 2
+  },
+  "ajustes_preco": {
+    "108": 129.9
+  },
+  "ajustes_qtd": {
+    "105": 1
+  },
+  "round_trip": {
+    "status": "OK",
+    "linhas_reimportadas": 11
+  },
+  "arquivos_gerados": [
+    "cenarios_vendas_excel_br.csv",
+    "manifesto_execucao.json",
+    "relatorio_ecommerce_eda.html",
+    "status_entrega_pct.png",
+    "tendencia_diaria_receita.png",
+    "vendas_limpas_excel_br.csv"
+  ]
+}

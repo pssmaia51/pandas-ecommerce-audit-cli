@@ -1,0 +1,4 @@
+﻿Cenario;Pedidos_com_Receita;Receita_Total_R$;Delta_vs_Oficial_R$
+0. Bruto tipado (com outliers);9;439766,7;0,0
+1. Base oficial (sem outlier);9;439766,7;0,0
+2. Simulação what-if (cópia isolada);9;4397667,0;3957900,3

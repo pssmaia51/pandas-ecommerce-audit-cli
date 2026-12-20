@@ -1,0 +1,12 @@
+﻿pedido_id;data_pedido;produto;categoria;quantidade;preco_unitario;status;flag_outlier_preco;receita_bruta
+101;2026-12-01;Mouse Sem Fio;Eletrônicos;2;89,9;Entregue;Não;179,8
+102;2026-12-01;Teclado Mecânico;Eletrônicos;1;35000,0;Entregue;Não;35000,0
+103;2026-12-01;Livro Python;Livros;3;75,0;Entregue;Não;225,0
+104;2026-12-02;Cadeira Gamer;Móveis;1;1290,0;Pendente;Não;1290,0
+105;2026-12-02;Fone Bluetooth;Eletrônicos;;199,9;Entregue;Não;
+106;2026-12-03;Monitor 24;Eletrônicos;1;950,0;Cancelado;Não;950,0
+107;2026-12-03;Livro SQL;Livros;2;68,0;Entregue;Não;136,0
+108;2026-12-04;Hub USB-C;Eletrônicos;4;99999,0;Entregue;Não;399996,0
+109;2026-12-04;Mouse Sem Fio;Eletrônicos;1;89,9;Pendente;Não;89,9
+110;2026-12-05;Webcam HD;Eletrônicos;1;;Entregue;Sem preço;
+111;2026-12-05;Monitor 24;Eletrônicos;2;950,0;Pendente;Não;1900,0

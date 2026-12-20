@@ -1,0 +1,15 @@
+﻿Região;Categoria;Vendedor;Total_Vendas;Pedidos;Pct_na_Regiao
+Centro-Oeste;Livros;Marina;295,0;1;100,0
+Nordeste;Eletrônicos;Lucas;410,0;1;45,1
+Nordeste;Casa;Lucas;310,0;1;34,1
+Nordeste;Livros;Lucas;190,0;1;20,9
+Norte;Eletrônicos;Pedro;420,0;2;36,2
+Norte;Casa;Carlos;340,0;1;29,3
+Norte;Eletrônicos;Carlos;250,0;1;21,6
+Norte;Livros;Carlos;150,0;1;12,9
+Sudeste;Casa;Marina;520,0;1;53,6
+Sudeste;Livros;Ana;450,0;1;46,4
+Sudeste;Eletrônicos;Marina;0,0;0;0,0
+Sul;Casa;Bruno;640,0;2;47,8
+Sul;Eletrônicos;Ana;400,0;1;29,9
+Sul;Livros;Ana;300,0;1;22,4

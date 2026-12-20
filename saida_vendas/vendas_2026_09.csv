@@ -1,0 +1,17 @@
+Data,Região,Vendedor,Categoria,Vendas
+2026-09-01,Norte,Carlos,Eletrônicos,250.0
+2026-09-01,Sul,Ana,Livros,300.0
+2026-09-01,Norte,Pedro,Eletrônicos,200.0
+2026-09-01,Sudeste,Marina,Casa,520.0
+2026-09-02,Norte,Carlos,Livros,150.0
+2026-09-02,Sul,Ana,Eletrônicos,400.0
+2026-09-02,Nordeste,Lucas,Casa,310.0
+2026-09-02,Sudeste,Marina,Eletrônicos,
+2026-09-03,Sul,Bruno,Casa,280.0
+2026-09-03,Nordeste,Lucas,Livros,190.0
+2026-09-03,Norte,Carlos,Casa,340.0
+2026-09-03,Sudeste,Ana,Livros,450.0
+2026-09-04,Norte,Pedro,Eletrônicos,220.0
+2026-09-04,Sul,Bruno,Casa,360.0
+2026-09-04,Nordeste,Lucas,Eletrônicos,410.0
+2026-09-04,Centro-Oeste,Marina,Livros,295.0

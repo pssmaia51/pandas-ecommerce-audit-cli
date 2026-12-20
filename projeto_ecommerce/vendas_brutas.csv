@@ -1,0 +1,13 @@
+pedido_id,data_pedido,produto,categoria,quantidade,preco_unitario,status
+101,2026-12-01,Mouse Sem Fio,Eletrônicos,2.0,"89,90",Entregue
+102,2026-12-01,Teclado Mecânico,Eletrônicos,1.0,350.00,Entregue
+103,2026-12-01,Livro Python,Livros,3.0,"75,00",Entregue
+104,2026-12-02,Cadeira Gamer,Móveis,1.0,"1290,00",Pendente
+105,2026-12-02,Fone Bluetooth,Eletrônicos,,"199,90",Entregue
+106,2026-12-03,Monitor 24,Eletrônicos,1.0,"950,00",Cancelado
+107,2026-12-03,Livro SQL,Livros,2.0,"68,00",Entregue
+108,2026-12-04,Hub USB-C,Eletrônicos,4.0,"99999,00",Entregue
+109,2026-12-04,Mouse Sem Fio,Eletrônicos,1.0,"89,90",
+110,2026-12-05,Webcam HD,Eletrônicos,1.0,,Entregue
+102,2026-12-01,Teclado Mecânico,Eletrônicos,1.0,350.00,Entregue
+111,2026-12-05,Monitor 24,Eletrônicos,2.0,"950,00",Pendente

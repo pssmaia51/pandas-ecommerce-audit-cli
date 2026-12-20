@@ -1,0 +1,5 @@
+﻿Cenario;Pedidos_com_Receita;Receita_Total_R$;Delta_vs_Oficial_R$
+0. Bruto tipado (inclui outlier);9;405116,7;399996,0
+1. Base oficial (exclui outlier);8;5120,7;0,0
+2. Simulação A (ajustes de preço);9;5640,3;519,6
+3. Simulação B (preço + quantidade);10;5840,2;719,5

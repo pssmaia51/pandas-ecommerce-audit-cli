@@ -1,0 +1,21 @@
+{
+  "executado_em": "2026-12-20T13:35:19",
+  "arquivo_origem": "projeto_ecommerce\\vendas_brutas.csv",
+  "auditoria": {
+    "linhas_brutas": 12,
+    "linhas_limpas": 11,
+    "duplicatas_removidas": 1,
+    "limite_preco": 124499.7,
+    "qtd_outliers": 0,
+    "qtd_sem_receita": 2
+  },
+  "ajustes_preco": {},
+  "ajustes_qtd": {},
+  "arquivos_gerados": [
+    "cenarios_vendas_excel_br.csv",
+    "relatorio_ecommerce_eda.html",
+    "status_entrega_pct.png",
+    "tendencia_diaria_receita.png",
+    "vendas_limpas_excel_br.csv"
+  ]
+}

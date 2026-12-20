@@ -1,0 +1,26 @@
+pedido_id,data_pedido,produto,categoria,quantidade,preco_unitario,status
+201,2026-12-06,Notebook Pro 15,Eletrônicos,1.0,"5490,00",Entregue
+202,2026-12-06,SSD NVMe 1TB,Eletrônicos,4.0,"420,00",Entregue
+203,2026-12-06,Mouse Gamer RGB,Eletrônicos,5.0,149.90,Entregue
+204,2026-12-07,Teclado Sem Fio,Eletrônicos,3.0,"220,00",Entregue
+205,2026-12-07,Monitor Ultrawide 29,Eletrônicos,2.0,"1399,00",Pendente
+206,2026-12-07,Mesa Digitalizadora,Eletrônicos,1.0,"680,00",Entregue
+207,2026-12-08,Cadeira Ergonômica,Móveis,2.0,"1150,00",Entregue
+208,2026-12-08,Escrivaninha L,Móveis,1.0,"890,00",Cancelado
+209,2026-12-08,Livro Pandas Prático,Livros,6.0,"89,90",Entregue
+210,2026-12-09,Livro Clean Code,Livros,4.0,115.00,Entregue
+211,2026-12-09,Headset Noise Cancelling,Eletrônicos,,"599,90",Entregue
+212,2026-12-09,Webcam 4K,Eletrônicos,2.0,,Entregue
+213,2026-12-10,Suporte Articulado,Acessórios,5.0,"129,90",Pendente
+214,2026-12-10,Hub USB-C 8 em 1,Acessórios,3.0,"185,00",
+215,2026-12-10,SSD NVMe 1TB,Eletrônicos,2.0,"420,00",Entregue
+216,2026-12-11,Mouse Gamer RGB,Eletrônicos,4.0,149.90,Entregue
+217,2026-12-11,Luminária LED Mesa,Móveis,3.0,"159,90",Entregue
+218,2026-12-11,Mochila Notebook,Acessórios,2.0,"240,00",Entregue
+219,2026-12-12,Livro Estatística,Livros,5.0,"95,00",Cancelado
+220,2026-12-12,Placa de Vídeo RTX,Eletrônicos,1.0,"49999,00",Entregue
+221,2026-12-12,Teclado Sem Fio,Eletrônicos,2.0,"220,00",Pendente
+222,2026-12-13,Monitor Ultrawide 29,Eletrônicos,1.0,"1399,00",Entregue
+204,2026-12-07,Teclado Sem Fio,Eletrônicos,3.0,"220,00",Entregue
+223,2026-12-13,Cadeira Ergonômica,Móveis,1.0,"1150,00",Pendente
+224,2026-12-14,Headset Noise Cancelling,Eletrônicos,3.0,"599,90",Entregue

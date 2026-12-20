@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-commerce Analytics Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              teal: '#0f766e',
+              'teal-dark': '#115e59',
+              'teal-light': '#ccfbf1',
+              blue: '#3b82f6',
+              amber: '#d97706',
+              red: '#dc2626',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #f8fafc; color: #0f172a; }
+    .tab-btn.active {
+      color: #0f766e;
+      border-bottom-color: #0f766e;
+      background-color: #f0fdfa;
+    }
+    .chart-box { position: relative; height: 280px; width: 100%; }
+    .chart-box-tall { position: relative; height: 310px; width: 100%; }
+    /* Scrollbar sutil para tabelas */
+    .table-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .table-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast de Feedback (substitui alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+    <div id="toastContent" class="flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium bg-slate-900 text-white border-slate-700">
+      <span id="toastIcon">✓</span>
+      <span id="toastMsg">Ação realizada com sucesso.</span>
+    </div>
+  </div>
+
+  <!-- Cabeçalho Executivo -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Logo e Título -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-teal-700 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight leading-tight">
+              E-commerce Analytics Studio
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Auditoria de Dados, Simulações What-If &amp; Recomendações Executivas
+            </p>
+          </div>
+        </div>
+
+        <!-- Botões de Ação Rápida -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnCenario1" onclick="carregarCenario1()"
+            class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition cursor-pointer bg-teal-700 text-white border-teal-700 hover:bg-teal-800 shadow-sm">
+            Cenário 1: Lab (vendas_brutas.csv)
+          </button>
+          <button id="btnCenario2" onclick="carregarCenario2()"
+            class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+            Cenário 2: Expandido (25 linhas)
+          </button>
+          <label class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition cursor-pointer inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+            </svg>
+            Carregar CSV Local
+            <input id="inputCsvLocal" type="file" accept=".csv,text/csv" class="hidden" />
+          </label>
+          <div class="h-6 w-px bg-slate-200 hidden sm:block mx-0.5"></div>
+          <button onclick="exportarRelatorioHTML()"
+            class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-teal-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+            </svg>
+            Exportar HTML
+          </button>
+          <button onclick="exportarCsvLimpoBR()"
+            class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            CSV Limpo (PT-BR)
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Status do Dataset & Slider de Outlier -->
+      <div class="mt-3 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 font-medium text-slate-700">
+            <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+            Fonte: <strong id="lblNomeFonte">vendas_brutas.csv</strong>
+          </span>
+          <span id="lblResumoPipeline" class="text-slate-500">12 linhas brutas → 11 limpas</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <label for="sliderFatorOutlier" class="font-medium text-slate-700 whitespace-nowrap">
+            Fator Outlier (Quantil 90% × <span id="lblFatorOutlier" class="text-teal-700 font-bold">3.0</span>):
+          </label>
+          <input id="sliderFatorOutlier" type="range" min="1.5" max="5.0" step="0.1" value="3.0"
+            class="w-28 sm:w-36 accent-teal-700 cursor-pointer" />
+          <span class="text-slate-400 hidden md:inline">+ fallback IQR</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navegação por Abas -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex overflow-x-auto gap-1 -mb-px">
+      <button onclick="trocarAba('visao-geral')" data-tab="visao-geral"
+        class="tab-btn active px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-teal-700 whitespace-nowrap transition cursor-pointer">
+        Visão Geral &amp; KPIs
+      </button>
+      <button onclick="trocarAba('graficos')" data-tab="graficos"
+        class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-teal-700 whitespace-nowrap transition cursor-pointer">
+        Gráficos Interativos
+      </button>
+      <button onclick="trocarAba('simulacoes')" data-tab="simulacoes"
+        class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-teal-700 whitespace-nowrap transition cursor-pointer">
+        Simulações What-If
+      </button>
+      <button onclick="trocarAba('recomendacoes')" data-tab="recomendacoes"
+        class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-teal-700 whitespace-nowrap transition cursor-pointer">
+        Recomendações por Área
+      </button>
+      <button onclick="trocarAba('dados')" data-tab="dados"
+        class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-teal-700 whitespace-nowrap transition cursor-pointer">
+        Dados &amp; Auditoria
+      </button>
+    </nav>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ABA 1: VISÃO GERAL & KPIs -->
+    <section id="tab-visao-geral" class="tab-panel space-y-6">
+      <!-- Cards de KPIs Executivos -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-teal-700">Receita Oficial Válida</span>
+            <span class="p-2 rounded-lg bg-teal-50 text-teal-700">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+          </div>
+          <p id="kpiOficial" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">R$ 0,00</p>
+          <p id="kpiOficialSub" class="text-xs text-slate-500 mt-1">Exclui outliers e nulos</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Receita Entregue</span>
+            <span class="p-2 rounded-lg bg-blue-50 text-blue-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+          </div>
+          <p id="kpiEntregue" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">R$ 0,00</p>
+          <p id="kpiEntregueSub" class="text-xs text-slate-500 mt-1">Pedidos concluídos (sem outlier)</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-600">Pendente em Risco</span>
+            <span class="p-2 rounded-lg bg-amber-50 text-amber-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+            </span>
+          </div>
+          <p id="kpiPendente" class="text-2xl sm:text-3xl font-bold text-amber-700 mt-2">R$ 0,00</p>
+          <p id="kpiPendenteSub" class="text-xs text-slate-500 mt-1">Inclui status nulos normalizados</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-red-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-red-600">Inflação por Outlier</span>
+            <span class="p-2 rounded-lg bg-red-50 text-red-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/></svg>
+            </span>
+          </div>
+          <p id="kpiInflacao" class="text-2xl sm:text-3xl font-bold text-red-600 mt-2">R$ 0,00</p>
+          <p id="kpiInflacaoSub" class="text-xs text-slate-500 mt-1">Distorção artificial detectada</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Linhas Brutas → Limpas</span>
+            <span class="p-2 rounded-lg bg-slate-100 text-slate-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/></svg>
+            </span>
+          </div>
+          <p id="kpiLinhas" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">0 → 0</p>
+          <p id="kpiDuplicatas" class="text-xs text-slate-500 mt-1">0 duplicatas removidas</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pedidos sem Receita</span>
+            <span class="p-2 rounded-lg bg-slate-100 text-slate-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/></svg>
+            </span>
+          </div>
+          <p id="kpiSemReceita" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">0</p>
+          <p id="kpiSemReceitaSub" class="text-xs text-slate-500 mt-1">Falta de quantidade ou preço</p>
+        </div>
+      </div>
+
+      <!-- Painel de Auditoria -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Painel de Auditoria do Pipeline</h2>
+            <p class="text-xs text-slate-500">Regra aplicada: corte estatístico <code class="bg-slate-100 px-1.5 py-0.5 rounded">min(quantil_90 × fator, Q3 + 3×IQR)</code></p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 font-semibold border border-teal-200">
+              Corte efetivo: <span id="auditLimite">R$ 0,00</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">
+              Datas inválidas (NaT): <span id="auditNaT">0</span>
+            </span>
+          </div>
+        </div>
+        <div class="p-5">
+          <div id="auditOutliersContainer">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumo de Categorias -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100">
+            <h3 class="text-sm font-bold text-slate-900">Receita por Categoria (Base Oficial)</h3>
+          </div>
+          <div class="overflow-x-auto table-scroll">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-3">Categoria</th>
+                  <th class="px-4 py-3 text-right">Pedidos</th>
+                  <th class="px-4 py-3 text-right">Unid.</th>
+                  <th class="px-4 py-3 text-right">Receita</th>
+                  <th class="px-4 py-3 text-right">%</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyCategoria" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100">
+            <h3 class="text-sm font-bold text-slate-900">Status de Entrega (Todos os Pedidos Únicos)</h3>
+          </div>
+          <div class="overflow-x-auto table-scroll">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3 text-right">Qtd. Pedidos</th>
+                  <th class="px-4 py-3 text-right">% do Total</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyStatus" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: GRÁFICOS INTERATIVOS -->
+    <section id="tab-graficos" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900">Tendência Diária de Receita Válida</h3>
+          <p class="text-xs text-slate-500 mb-4">Receita diária consolidada livre de outliers de preço</p>
+          <div class="chart-box">
+            <canvas id="chartTendencia"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900">Status de Entrega (%)</h3>
+          <p class="text-xs text-slate-500 mb-4">Saúde operacional sobre pedidos únicos</p>
+          <div class="chart-box">
+            <canvas id="chartStatus"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900">Receita por Categoria (R$)</h3>
+          <p class="text-xs text-slate-500 mb-4">Participação financeira de cada categoria válida</p>
+          <div class="chart-box">
+            <canvas id="chartCategoria"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Top 5 Produtos: Giro vs. Caixa</h3>
+              <p class="text-xs text-slate-500">Alterne para comparar quantidade vendida e receita</p>
+            </div>
+            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-semibold">
+              <button id="btnTopQtd" onclick="alternarTop5('qtd')" class="px-2.5 py-1 rounded-md bg-white text-teal-700 shadow-sm cursor-pointer">Qtd.</button>
+              <button id="btnTopRec" onclick="alternarTop5('rec')" class="px-2.5 py-1 rounded-md text-slate-600 cursor-pointer">Receita</button>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartTop5"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: SIMULAÇÕES WHAT-IF -->
+    <section id="tab-simulacoes" class="tab-panel hidden space-y-6">
+      <div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-4 flex items-start gap-3">
+        <svg class="w-5 h-5 text-teal-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+        </svg>
+        <div class="text-xs sm:text-sm text-teal-900">
+          <strong>Simulação isolada:</strong> todos os ajustes abaixo rodam em cópias independentes sem alterar a base oficial auditada (<code class="bg-white/80 px-1 rounded">df_limpo</code>).
+        </div>
+      </div>
+
+      <!-- Controles de Ajuste -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900 mb-1">Ajustes Hipotéticos (What-If)</h3>
+        <p class="text-xs text-slate-500 mb-4">Informe os pares no formato <code class="bg-slate-100 px-1.5 py-0.5 rounded">pedido_id:valor</code> separados por espaço ou vírgula.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="inputAjustesPreco" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Ajustes de Preço (Simulação A) — ex.: <span class="text-slate-400">108:129.90</span>
+            </label>
+            <input id="inputAjustesPreco" type="text" placeholder="Ex.: 108:129.90"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600" />
+          </div>
+          <div>
+            <label for="inputAjustesQtd" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Ajustes de Quantidade (soma na Simulação B) — ex.: <span class="text-slate-400">105:1</span>
+            </label>
+            <input id="inputAjustesQtd" type="text" placeholder="Ex.: 105:1"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600" />
+          </div>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2.5">
+          <button onclick="aplicarSimulacao()"
+            class="px-4 py-2 rounded-lg text-sm font-semibold bg-teal-700 text-white hover:bg-teal-800 transition cursor-pointer shadow-sm">
+            Aplicar Simulação
+          </button>
+          <button onclick="limparAjustes()"
+            class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition cursor-pointer">
+            Limpar Ajustes
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabela Comparativa de Cenários -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100">
+          <h3 class="text-sm font-bold text-slate-900">Comparativo Gerencial de Cenários</h3>
+        </div>
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-5 py-3">Cenário</th>
+                <th class="px-5 py-3 text-right">Pedidos com Receita</th>
+                <th class="px-5 py-3 text-right">Receita Total (R$)</th>
+                <th class="px-5 py-3 text-right">Delta vs. Oficial (R$)</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyCenarios" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Gráfico Comparativo dos 4 Cenários -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-900">Comparação Visual dos 4 Cenários</h3>
+        <p class="text-xs text-slate-500 mb-4">Impacto da remoção de outliers e da recuperação hipotética dos pedidos</p>
+        <div class="chart-box-tall">
+          <canvas id="chartCenarios"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: RECOMENDAÇÕES POR ÁREA -->
+    <section id="tab-recomendacoes" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Recomendações Dinâmicas por Área</h2>
+          <p class="text-xs text-slate-500">Plano de ação gerado automaticamente com base nos dados carregados.</p>
+        </div>
+        <button onclick="copiarRecomendacoes()"
+          class="px-4 py-2 rounded-lg text-sm font-semibold bg-teal-700 text-white hover:bg-teal-800 transition cursor-pointer inline-flex items-center gap-2 shadow-sm self-start sm:self-auto">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+          </svg>
+          Copiar Recomendações
+        </button>
+      </div>
+
+      <div id="gridRecomendacoes" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Cards preenchidos via JS -->
+      </div>
+    </section>
+
+    <!-- ABA 5: DADOS & AUDITORIA -->
+    <section id="tab-dados" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="flex-1">
+          <input id="inputBuscaTabela" type="text" placeholder="Buscar por produto, categoria ou pedido_id..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <select id="selectFiltroStatus" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+          <option value="Todos">Status: Todos</option>
+          <option value="Entregue">Entregue</option>
+          <option value="Pendente">Pendente</option>
+          <option value="Cancelado">Cancelado</option>
+        </select>
+        <select id="selectFiltroOutlier" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+          <option value="Todos">Outlier: Todos</option>
+          <option value="Sim">Sim (Outlier)</option>
+          <option value="Não">Não (Normal)</option>
+          <option value="Sem preço">Sem preço</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase whitespace-nowrap">
+              <tr>
+                <th class="px-4 py-3">Pedido ID</th>
+                <th class="px-4 py-3">Data</th>
+                <th class="px-4 py-3">Produto</th>
+                <th class="px-4 py-3">Categoria</th>
+                <th class="px-4 py-3 text-right">Qtd.</th>
+                <th class="px-4 py-3 text-right">Preço Unit.</th>
+                <th class="px-4 py-3 text-right">Receita Bruta</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">Flag Outlier</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyDadosLimpos" class="divide-y divide-slate-100 whitespace-nowrap"></tbody>
+          </table>
+        </div>
+        <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 text-xs text-slate-500 flex justify-between">
+          <span id="lblContagemFiltrada">Exibindo 0 de 0 registros</span>
+          <span>Base auditada (<code class="text-slate-700">df_limpo</code>)</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+      <span><strong>E-commerce Analytics Studio</strong> — Processamento 100% local no navegador</span>
+      <span>Compatível com <code>cli_ecommerce.py</code> / <code>meu_projeto4.ipynb</code></span>
+    </div>
+  </footer>
+
+  <script>
+    // =====================================================================
+    // 1. DADOS EMBUTIDOS (Cenário 1: Lab e Cenário 2: Expandido)
+    // =====================================================================
+    const CSV_CENARIO_1 = `pedido_id,data_pedido,produto,categoria,quantidade,preco_unitario,status
+101,2026-12-01,Mouse Sem Fio,Eletrônicos,2,"89,90",Entregue
+102,2026-12-01,Teclado Mecânico,Eletrônicos,1,350.00,Entregue
+103,2026-12-01,Livro Python,Livros,3,"75,00",Entregue
+104,2026-12-02,Cadeira Gamer,Móveis,1,"1290,00",Pendente
+105,2026-12-02,Fone Bluetooth,Eletrônicos,,"199,90",Entregue
+106,2026-12-03,Monitor 24,Eletrônicos,1,"950,00",Cancelado
+107,2026-12-03,Livro SQL,Livros,2,"68,00",Entregue
+108,2026-12-04,Hub USB-C,Eletrônicos,4,"99999,00",Entregue
+109,2026-12-04,Mouse Sem Fio,Eletrônicos,1,"89,90",
+110,2026-12-05,Webcam HD,Eletrônicos,1,,Entregue
+102,2026-12-01,Teclado Mecânico,Eletrônicos,1,350.00,Entregue
+111,2026-12-05,Monitor 24,Eletrônicos,2,"950,00",Pendente`;
+
+    const CSV_CENARIO_2 = `pedido_id,data_pedido,produto,categoria,quantidade,preco_unitario,status
+201,2026-12-06,Notebook Pro 15,Eletrônicos,1,"5490,00",Entregue
+202,2026-12-06,Mouse Gamer RGB,Eletrônicos,4,149.90,Entregue
+203,2026-12-06,Livro Pandas Prático,Livros,3,"95,00",Entregue
+204,2026-12-07,Teclado Sem Fio,Eletrônicos,2,"280,00",Entregue
+205,2026-12-07,Mesa Escritório L,Móveis,1,"1150,00",Pendente
+206,2026-12-07,Suporte Articulado,Acessórios,3,189.90,Entregue
+207,2026-12-08,Monitor Ultrawide 29,Eletrônicos,2,"1399,00",Entregue
+208,2026-12-08,Cadeira Ergonômica,Móveis,2,"1725,00",Entregue
+209,2026-12-08,Livro Estatística,Livros,5,115.00,Entregue
+210,2026-12-09,SSD NVMe 1TB,Eletrônicos,4,"420,00",Entregue
+211,2026-12-09,Headset Noise Cancelling,Eletrônicos,,"599,90",Entregue
+212,2026-12-09,Webcam 4K,Eletrônicos,2,,Pendente
+213,2026-12-10,Mochila Notebook,Acessórios,3,"219,90",Entregue
+214,2026-12-10,Hub USB-C 8 em 1,Acessórios,4,"169,90",
+215,2026-12-10,Cabo HDMI 2.1,Acessórios,5,49.90,Entregue
+216,2026-12-11,Monitor Ultrawide 29,Eletrônicos,1,"1399,00",Pendente
+217,2026-12-11,Mouse Gamer RGB,Eletrônicos,5,149.90,Entregue
+218,2026-12-12,Headset Noise Cancelling,Eletrônicos,3,"599,90",Entregue
+219,2026-12-12,Livro Pandas Prático,Livros,3,"95,00",Cancelado
+220,2026-12-12,Placa de Vídeo RTX,Eletrônicos,1,"49999,00",Entregue
+221,2026-12-13,SSD NVMe 1TB,Eletrônicos,2,"420,00",Cancelado
+222,2026-12-13,Luminária LED Mesa,Móveis,4,"129,90",Entregue
+204,2026-12-07,Teclado Sem Fio,Eletrônicos,2,"280,00",Entregue
+223,2026-12-14,Suporte Articulado,Acessórios,2,189.90,Entregue
+224,2026-12-14,Cabo HDMI 2.1,Acessórios,4,49.90,Entregue`;
+
+    // =====================================================================
+    // 2. ESTADO GLOBAL DA APLICAÇÃO
+    // =====================================================================
+    const estado = {
+      nomeFonte: 'vendas_brutas.csv',
+      rawRows: [],
+      dfLimpo: [],
+      auditoria: {},
+      resumo: {},
+      cenarios: [],
+      ajustesPreco: {},
+      ajustesQtd: {},
+      fatorOutlier: 3.0,
+      modoTop5: 'qtd',
+      charts: {},
+      textoRecomendacoes: '',
+    };
+
+    // =====================================================================
+    // 3. UTILITÁRIOS DE FORMATAÇÃO E FEEDBACK
+    // =====================================================================
+    function fmtBRL(valor) {
+      if (valor === null || valor === undefined || Number.isNaN(valor)) return '—';
+      return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
+    }
+
+    function fmtNum(valor, casas = 1) {
+      if (valor === null || valor === undefined || Number.isNaN(valor)) return '—';
+      return new Intl.NumberFormat('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas }).format(valor);
+    }
+
+    function mostrarToast(msg, tipo = 'ok') {
+      const toast = document.getElementById('toast');
+      const content = document.getElementById('toastContent');
+      const icon = document.getElementById('toastIcon');
+      const label = document.getElementById('toastMsg');
+
+      label.textContent = msg;
+      if (tipo === 'erro') {
+        content.className = 'flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium bg-red-600 text-white border-red-500';
+        icon.textContent = '!';
+      } else {
+        content.className = 'flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium bg-slate-900 text-white border-slate-700';
+        icon.textContent = '✓';
+      }
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    // =====================================================================
+    // 4. MOTOR DE PROCESSAMENTO (100% JS — espelho do cli_ecommerce.py)
+    // =====================================================================
+    function parseCSVLine(line, sep) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === sep && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function parseCSVFlexivel(texto) {
+      const linhas = texto.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (linhas.length < 2) throw new Error('CSV precisa ter cabeçalho e ao menos uma linha de dados.');
+      const primeira = linhas[0];
+      const qtdPV = (primeira.match(/;/g) || []).length;
+      const qtdV = (primeira.match(/,/g) || []).length;
+      const sep = qtdPV > qtdV ? ';' : ',';
+      const headers = parseCSVLine(primeira, sep).map(h => h.trim().toLowerCase());
+
+      const obrigatorias = ['pedido_id', 'data_pedido', 'produto', 'categoria', 'quantidade', 'preco_unitario', 'status'];
+      const faltantes = obrigatorias.filter(c => !headers.includes(c));
+      if (faltantes.length > 0) {
+        throw new Error(`Colunas obrigatórias ausentes: ${faltantes.join(', ')}`);
+      }
+
+      const rows = [];
+      for (let i = 1; i < linhas.length; i++) {
+        const cols = parseCSVLine(linhas[i], sep);
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = cols[idx] !== undefined ? cols[idx] : ''; });
+        rows.push(obj);
+      }
+      return rows;
+    }
+
+    function parsePrecoBrEUs(raw) {
+      if (raw === null || raw === undefined) return null;
+      const s = String(raw).trim();
+      if (s === '' || s.toLowerCase() === 'nan' || s.toLowerCase() === 'none' || s.toLowerCase() === 'null') return null;
+
+      const temVirgula = s.includes(',');
+      const temPonto = s.includes('.');
+      let limpo = s;
+      if (temVirgula && temPonto) {
+        // Ex.: 1.290,50 -> 1290.50
+        limpo = s.replace(/\./g, '').replace(',', '.');
+      } else if (temVirgula) {
+        // Ex.: 5490,00 -> 5490.00
+        limpo = s.replace(',', '.');
+      }
+      const num = Number(limpo);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function parseInteiroNullable(raw) {
+      if (raw === null || raw === undefined) return null;
+      const s = String(raw).trim().replace(',', '.');
+      if (s === '' || s.toLowerCase() === 'nan' || s.toLowerCase() === 'none' || s.toLowerCase() === 'null') return null;
+      const num = Number(s);
+      return Number.isFinite(num) ? Math.round(num) : null;
+    }
+
+    function calcularQuantil(valores, q) {
+      if (!valores.length) return 0;
+      const ord = [...valores].sort((a, b) => a - b);
+      const pos = (ord.length - 1) * q;
+      const base = Math.floor(pos);
+      const rest = pos - base;
+      if (ord[base + 1] !== undefined) {
+        return ord[base] + rest * (ord[base + 1] - ord[base]);
+      }
+      return ord[base];
+    }
+
+    function parseAjustesString(texto, tipo) {
+      const map = {};
+      if (!texto || !texto.trim()) return map;
+      const tokens = texto.trim().split(/[\s;]+/).filter(Boolean);
+      for (const tok of tokens) {
+        if (!tok.includes(':')) continue;
+        const [idStr, valStr] = tok.split(':');
+        const id = Number(idStr.trim());
+        const val = tipo === 'int' ? parseInteiroNullable(valStr) : parsePrecoBrEUs(valStr);
+        if (Number.isFinite(id) && val !== null) {
+          map[id] = val;
+        }
+      }
+      return map;
+    }
+
+    function executarPipeline() {
+      const rawRows = estado.rawRows;
+      // 1. Deduplicação por pedido_id (keep="first")
+      const vistos = new Set();
+      const dedup = [];
+      for (const r of rawRows) {
+        const id = String(r.pedido_id).trim();
+        if (!vistos.has(id)) {
+          vistos.add(id);
+          dedup.push(r);
+        }
+      }
+
+      // 2. Normalização inicial
+      let datasInvalidas = 0;
+      const parcial = dedup.map(r => {
+        const dataStr = String(r.data_pedido || '').trim();
+        const dataValida = /^\d{4}-\d{2}-\d{2}$/.test(dataStr);
+        if (!dataValida) datasInvalidas++;
+        const preco = parsePrecoBrEUs(r.preco_unitario);
+        const qtd = parseInteiroNullable(r.quantidade);
+        const statusRaw = String(r.status || '').trim();
+        const status = statusRaw === '' || statusRaw.toLowerCase() === 'none' || statusRaw.toLowerCase() === 'nan'
+          ? 'Pendente'
+          : statusRaw;
+        return {
+          pedido_id: Number(r.pedido_id),
+          data_pedido: dataValida ? dataStr : 'Inválida',
+          produto: String(r.produto || '').trim(),
+          categoria: String(r.categoria || '').trim(),
+          quantidade: qtd,
+          preco_unitario: preco,
+          status,
+        };
+      });
+
+      // 3. Auditoria de outliers (quantil 0.90 * fatorOutlier + fallback IQR)
+      const precosValidos = parcial.map(p => p.preco_unitario).filter(v => v !== null);
+      const limiteQ = precosValidos.length ? calcularQuantil(precosValidos, 0.90) * estado.fatorOutlier : 0;
+      let limiteIQR = Infinity;
+      if (precosValidos.length >= 4) {
+        const q1 = calcularQuantil(precosValidos, 0.25);
+        const q3 = calcularQuantil(precosValidos, 0.75);
+        limiteIQR = q3 + 3.0 * (q3 - q1);
+      }
+      const limiteEfetivo = limiteQ > 0 ? Math.min(limiteQ, limiteIQR) : (Number.isFinite(limiteIQR) ? limiteIQR : 0);
+
+      const dfLimpo = parcial.map(p => {
+        let flag = 'Não';
+        if (p.preco_unitario === null) flag = 'Sem preço';
+        else if (p.preco_unitario > limiteQ || p.preco_unitario > limiteIQR) flag = 'Sim';
+        const receita = p.quantidade !== null && p.preco_unitario !== null ? p.quantidade * p.preco_unitario : null;
+        return { ...p, flag_outlier_preco: flag, receita_bruta: receita };
+      });
+
+      estado.dfLimpo = dfLimpo;
+
+      // 4. KPIs e Agregações
+      const dfOficial = dfLimpo.filter(r => r.receita_bruta !== null && r.flag_outlier_preco !== 'Sim');
+      const dfOutliers = dfLimpo.filter(r => r.receita_bruta !== null && r.flag_outlier_preco === 'Sim');
+
+      const soma = (arr) => arr.reduce((acc, r) => acc + (r.receita_bruta || 0), 0);
+      const receitaBrutaTipada = soma(dfLimpo.filter(r => r.receita_bruta !== null));
+      const receitaOficial = soma(dfOficial);
+      const receitaEntregue = soma(dfOficial.filter(r => r.status === 'Entregue'));
+      const receitaPendente = soma(dfOficial.filter(r => r.status === 'Pendente'));
+      const inflacaoOutlier = soma(dfOutliers);
+
+      estado.auditoria = {
+        linhas_brutas: rawRows.length,
+        linhas_limpas: dfLimpo.length,
+        duplicatas_removidas: rawRows.length - dfLimpo.length,
+        datas_invalidas: datasInvalidas,
+        limite_efetivo: limiteEfetivo,
+        qtd_outliers: dfLimpo.filter(r => r.flag_outlier_preco === 'Sim').length,
+        qtd_sem_receita: dfLimpo.filter(r => r.receita_bruta === null).length,
+      };
+
+      estado.resumo = {
+        receitaBrutaTipada,
+        receitaOficial,
+        receitaEntregue,
+        receitaPendente,
+        inflacaoOutlier,
+        dfOficial,
+        dfOutliers,
+      };
+
+      // 5. Simulações What-If isoladas
+      const dfSimA = dfLimpo.map(r => {
+        const novoPreco = estado.ajustesPreco[r.pedido_id] !== undefined ? estado.ajustesPreco[r.pedido_id] : r.preco_unitario;
+        const calc = r.quantidade !== null && novoPreco !== null ? r.quantidade * novoPreco : null;
+        return { ...r, preco_unitario: novoPreco, receita_calc: calc };
+      });
+      const dfSimB = dfSimA.map(r => {
+        const novaQtd = estado.ajustesQtd[r.pedido_id] !== undefined ? estado.ajustesQtd[r.pedido_id] : r.quantidade;
+        const calc = novaQtd !== null && r.preco_unitario !== null ? novaQtd * r.preco_unitario : null;
+        return { ...r, quantidade: novaQtd, receita_calc: calc };
+      });
+
+      const somaCalc = (arr) => arr.reduce((acc, r) => acc + (r.receita_calc || 0), 0);
+      const recSimA = somaCalc(dfSimA);
+      const recSimB = somaCalc(dfSimB);
+
+      estado.cenarios = [
+        { nome: '0. Bruto tipado (inclui outlier)', pedidos: dfLimpo.filter(r => r.receita_bruta !== null).length, receita: receitaBrutaTipada, delta: receitaBrutaTipada - receitaOficial },
+        { nome: '1. Base oficial (exclui outlier)', pedidos: dfOficial.length, receita: receitaOficial, delta: 0 },
+        { nome: '2. Simulação A (ajustes de preço)', pedidos: dfSimA.filter(r => r.receita_calc !== null).length, receita: recSimA, delta: recSimA - receitaOficial },
+        { nome: '3. Simulação B (preço + quantidade)', pedidos: dfSimB.filter(r => r.receita_calc !== null).length, receita: recSimB, delta: recSimB - receitaOficial },
+      ];
+
+      renderizarTudo();
+    }
+
+    // =====================================================================
+    // 5. RENDERIZAÇÃO DE KPIs, TABELAS, GRÁFICOS E RECOMENDAÇÕES
+    // =====================================================================
+    function renderizarTudo() {
+      const { auditoria, resumo, dfLimpo } = estado;
+      document.getElementById('lblNomeFonte').textContent = estado.nomeFonte;
+      document.getElementById('lblResumoPipeline').textContent = `${auditoria.linhas_brutas} linhas brutas → ${auditoria.linhas_limpas} limpas (${auditoria.duplicatas_removidas} dup.)`;
+
+      // KPIs
+      document.getElementById('kpiOficial').textContent = fmtBRL(resumo.receitaOficial);
+      document.getElementById('kpiEntregue').textContent = fmtBRL(resumo.receitaEntregue);
+      document.getElementById('kpiPendente').textContent = fmtBRL(resumo.receitaPendente);
+      document.getElementById('kpiInflacao').textContent = fmtBRL(resumo.inflacaoOutlier);
+      document.getElementById('kpiLinhas').textContent = `${auditoria.linhas_brutas} → ${auditoria.linhas_limpas}`;
+      document.getElementById('kpiDuplicatas').textContent = `${auditoria.duplicatas_removidas} duplicata(s) removida(s)`;
+      document.getElementById('kpiSemReceita').textContent = auditoria.qtd_sem_receita;
+      document.getElementById('auditLimite').textContent = fmtBRL(auditoria.limite_efetivo);
+      document.getElementById('auditNaT').textContent = auditoria.datas_invalidas;
+
+      // Outliers no painel de auditoria
+      const outBox = document.getElementById('auditOutliersContainer');
+      const outliers = dfLimpo.filter(r => r.flag_outlier_preco === 'Sim');
+      if (outliers.length === 0) {
+        outBox.innerHTML = `<div class="text-sm text-teal-800 bg-teal-50 border border-teal-200 rounded-xl px-4 py-3">Nenhum outlier de preço acima do corte de ${fmtBRL(auditoria.limite_efetivo)}.</div>`;
+      } else {
+        outBox.innerHTML = `
+          <div class="flex flex-wrap gap-2 mb-3">
+            ${outliers.map(o => `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">Pedido #${o.pedido_id} • ${o.produto} (${fmtBRL(o.preco_unitario)})</span>`).join('')}
+          </div>
+          <p class="text-xs text-slate-500">Estes registros permanecem preservados em <code>df_limpo</code>, mas são excluídos da Base Oficial para evitar inflação artificial de metas e ticket médio.</p>
+        `;
+      }
+
+      // Tabela Categorias
+      const catMap = {};
+      resumo.dfOficial.forEach(r => {
+        if (!catMap[r.categoria]) catMap[r.categoria] = { pedidos: 0, unidades: 0, receita: 0 };
+        catMap[r.categoria].pedidos++;
+        catMap[r.categoria].unidades += r.quantidade || 0;
+        catMap[r.categoria].receita += r.receita_bruta || 0;
+      });
+      const cats = Object.entries(catMap).sort((a, b) => b[1].receita - a[1].receita);
+      document.getElementById('tbodyCategoria').innerHTML = cats.map(([nome, d]) => {
+        const pct = resumo.receitaOficial > 0 ? (d.receita / resumo.receitaOficial) * 100 : 0;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-medium text-slate-900">${nome}</td>
+            <td class="px-4 py-3 text-right">${d.pedidos}</td>
+            <td class="px-4 py-3 text-right">${d.unidades}</td>
+            <td class="px-4 py-3 text-right font-semibold text-teal-700">${fmtBRL(d.receita)}</td>
+            <td class="px-4 py-3 text-right text-slate-500">${fmtNum(pct)}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Tabela Status
+      const stMap = {};
+      dfLimpo.forEach(r => { stMap[r.status] = (stMap[r.status] || 0) + 1; });
+      const statuses = Object.entries(stMap).sort((a, b) => b[1] - a[1]);
+      document.getElementById('tbodyStatus').innerHTML = statuses.map(([nome, qtd]) => {
+        const pct = dfLimpo.length ? (qtd / dfLimpo.length) * 100 : 0;
+        const badge = nome === 'Entregue' ? 'bg-teal-50 text-teal-700' : nome === 'Pendente' ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-700';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badge}">${nome}</span></td>
+            <td class="px-4 py-3 text-right font-medium">${qtd}</td>
+            <td class="px-4 py-3 text-right text-slate-600">${fmtNum(pct)}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Tabela Cenários
+      document.getElementById('tbodyCenarios').innerHTML = estado.cenarios.map((c, idx) => {
+        const corDelta = c.delta > 0 ? 'text-teal-700 font-semibold' : c.delta < 0 ? 'text-red-600 font-semibold' : 'text-slate-500';
+        const destaque = idx === 1 ? 'bg-teal-50/40 font-semibold' : '';
+        return `
+          <tr class="${destaque} hover:bg-slate-50">
+            <td class="px-5 py-3 text-slate-900">${c.nome}</td>
+            <td class="px-5 py-3 text-right">${c.pedidos}</td>
+            <td class="px-5 py-3 text-right font-semibold">${fmtBRL(c.receita)}</td>
+            <td class="px-5 py-3 text-right ${corDelta}">${c.delta > 0 ? '+' : ''}${fmtBRL(c.delta)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      renderizarGraficos(cats, statuses);
+      renderizarRecomendacoes(stMap);
+      renderizarTabelaDados();
+    }
+
+    function destruirChart(id) {
+      if (estado.charts[id]) {
+        estado.charts[id].destroy();
+        delete estado.charts[id];
+      }
+    }
+
+    function renderizarGraficos(cats, statuses) {
+      const { dfOficial } = estado.resumo;
+
+      // 1. Tendência Diária
+      const diaMap = {};
+      dfOficial.forEach(r => {
+        if (r.data_pedido === 'Inválida') return;
+        diaMap[r.data_pedido] = (diaMap[r.data_pedido] || 0) + (r.receita_bruta || 0);
+      });
+      const dias = Object.keys(diaMap).sort();
+      const labelsDias = dias.map(d => { const p = d.split('-'); return `${p[2]}/${p[1]}`; });
+      destruirChart('tendencia');
+      estado.charts.tendencia = new Chart(document.getElementById('chartTendencia'), {
+        type: 'line',
+        data: {
+          labels: labelsDias,
+          datasets: [{
+            label: 'Receita Válida (R$)',
+            data: dias.map(d => diaMap[d]),
+            borderColor: '#0f766e',
+            backgroundColor: 'rgba(15, 118, 110, 0.12)',
+            fill: true,
+            tension: 0.3,
+            pointRadius: 4,
+            pointBackgroundColor: '#0f766e',
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmtBRL(c.raw) } } },
+          scales: { y: { beginAtZero: true, ticks: { callback: v => fmtBRL(v) } } }
+        }
+      });
+
+      // 2. Status (Rosca)
+      const coresStatus = statuses.map(([s]) => s === 'Entregue' ? '#0f766e' : s === 'Pendente' ? '#d97706' : '#dc2626');
+      destruirChart('status');
+      estado.charts.status = new Chart(document.getElementById('chartStatus'), {
+        type: 'doughnut',
+        data: {
+          labels: statuses.map(([s]) => s),
+          datasets: [{ data: statuses.map(([, q]) => q), backgroundColor: coresStatus, borderWidth: 2, borderColor: '#fff' }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+
+      // 3. Receita por Categoria (Barras Horizontais)
+      destruirChart('categoria');
+      estado.charts.categoria = new Chart(document.getElementById('chartCategoria'), {
+        type: 'bar',
+        data: {
+          labels: cats.map(([c]) => c),
+          datasets: [{
+            label: 'Receita (R$)',
+            data: cats.map(([, d]) => d.receita),
+            backgroundColor: '#3b82f6',
+            borderRadius: 6,
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmtBRL(c.raw) } } },
+          scales: { x: { beginAtZero: true, ticks: { callback: v => fmtBRL(v) } } }
+        }
+      });
+
+      // 4. Top 5 Produtos
+      renderizarChartTop5();
+
+      // 5. Comparativo dos 4 Cenários
+      destruirChart('cenarios');
+      estado.charts.cenarios = new Chart(document.getElementById('chartCenarios'), {
+        type: 'bar',
+        data: {
+          labels: estado.cenarios.map(c => c.nome.replace(/^\d+\.\s*/, '')),
+          datasets: [{
+            label: 'Receita Total (R$)',
+            data: estado.cenarios.map(c => c.receita),
+            backgroundColor: ['#dc2626', '#0f766e', '#3b82f6', '#0284c7'],
+            borderRadius: 8,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmtBRL(c.raw) } } },
+          scales: { y: { beginAtZero: true, ticks: { callback: v => fmtBRL(v) } } }
+        }
+      });
+    }
+
+    function alternarTop5(modo) {
+      estado.modoTop5 = modo;
+      document.getElementById('btnTopQtd').className = modo === 'qtd'
+        ? 'px-2.5 py-1 rounded-md bg-white text-teal-700 shadow-sm cursor-pointer'
+        : 'px-2.5 py-1 rounded-md text-slate-600 cursor-pointer';
+      document.getElementById('btnTopRec').className = modo === 'rec'
+        ? 'px-2.5 py-1 rounded-md bg-white text-teal-700 shadow-sm cursor-pointer'
+        : 'px-2.5 py-1 rounded-md text-slate-600 cursor-pointer';
+      renderizarChartTop5();
+    }
+
+    function renderizarChartTop5() {
+      const prodMap = {};
+      estado.resumo.dfOficial.forEach(r => {
+        if (!prodMap[r.produto]) prodMap[r.produto] = { qtd: 0, rec: 0 };
+        prodMap[r.produto].qtd += r.quantidade || 0;
+        prodMap[r.produto].rec += r.receita_bruta || 0;
+      });
+      const isQtd = estado.modoTop5 === 'qtd';
+      const top5 = Object.entries(prodMap)
+        .sort((a, b) => isQtd ? b[1].qtd - a[1].qtd : b[1].rec - a[1].rec)
+        .slice(0, 5);
+
+      destruirChart('top5');
+      estado.charts.top5 = new Chart(document.getElementById('chartTop5'), {
+        type: 'bar',
+        data: {
+          labels: top5.map(([p]) => p),
+          datasets: [{
+            label: isQtd ? 'Unidades Vendidas' : 'Receita (R$)',
+            data: top5.map(([, d]) => isQtd ? d.qtd : d.rec),
+            backgroundColor: isQtd ? '#0f766e' : '#2563eb',
+            borderRadius: 6,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: c => isQtd ? `${c.raw} unid.` : fmtBRL(c.raw) } }
+          },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    function renderizarRecomendacoes(stMap) {
+      const { dfLimpo, resumo, auditoria } = estado;
+      const idsOutliers = dfLimpo.filter(r => r.flag_outlier_preco === 'Sim').map(r => `#${r.pedido_id} (${r.produto})`);
+      const idsSemQtd = dfLimpo.filter(r => r.quantidade === null).map(r => `#${r.pedido_id} (${r.produto})`);
+      const idsSemPreco = dfLimpo.filter(r => r.preco_unitario === null).map(r => `#${r.pedido_id} (${r.produto})`);
+
+      const total = dfLimpo.length || 1;
+      const pctPend = ((stMap['Pendente'] || 0) / total) * 100;
+      const pctCanc = ((stMap['Cancelado'] || 0) / total) * 100;
+
+      const prodMap = {};
+      resumo.dfOficial.forEach(r => {
+        if (!prodMap[r.produto]) prodMap[r.produto] = { qtd: 0, rec: 0 };
+        prodMap[r.produto].qtd += r.quantidade || 0;
+        prodMap[r.produto].rec += r.receita_bruta || 0;
+      });
+      const topGiro = Object.entries(prodMap).sort((a, b) => b[1].qtd - a[1].qtd).slice(0, 3).map(([p]) => p);
+      const topCaixa = Object.entries(prodMap).sort((a, b) => b[1].rec - a[1].rec).slice(0, 3).map(([p]) => p);
+
+      const cards = [
+        {
+          area: 'Cadastro / ERP',
+          cor: 'border-red-200 bg-white',
+          badge: 'bg-red-50 text-red-700',
+          texto: `Outliers detectados: ${idsOutliers.length ? idsOutliers.join(', ') : 'nenhum'}. Pedidos sem quantidade: ${idsSemQtd.length ? idsSemQtd.join(', ') : 'nenhum'}. Pedidos sem preço: ${idsSemPreco.length ? idsSemPreco.join(', ') : 'nenhum'}.`,
+          acao: 'Validar no ERP os valores anômalos e tornar obrigatórios os campos de quantidade e preço unitário no checkout.'
+        },
+        {
+          area: 'Logística & Operações',
+          cor: 'border-amber-200 bg-white',
+          badge: 'bg-amber-50 text-amber-700',
+          texto: `${fmtNum(pctPend)}% dos pedidos estão Pendentes (${fmtBRL(resumo.receitaPendente)} em risco na base oficial) e ${fmtNum(pctCanc)}% estão Cancelados.`,
+          acao: 'Priorizar despacho e acompanhamento dos pedidos pendentes de maior valor antes de ampliar campanhas de aquisição.'
+        },
+        {
+          area: 'Estoque & Compras',
+          cor: 'border-teal-200 bg-white',
+          badge: 'bg-teal-50 text-teal-700',
+          texto: `Líderes de giro (Top Qtd): ${topGiro.join(', ') || '—'}. Líderes de caixa (Top Receita): ${topCaixa.join(', ') || '—'}.`,
+          acao: 'Equilibrar orçamento de reposição protegendo ruptura nos itens de maior caixa sem perder o giro dos itens de entrada.'
+        },
+        {
+          area: 'Financeiro & BI',
+          cor: 'border-blue-200 bg-white',
+          badge: 'bg-blue-50 text-blue-700',
+          texto: `Diferença entre Bruto Tipado (${fmtBRL(resumo.receitaBrutaTipada)}) e Base Oficial (${fmtBRL(resumo.receitaOficial)}): inflação artificial de ${fmtBRL(resumo.inflacaoOutlier)}.`,
+          acao: `Travar metas financeiras exclusivamente sobre a base saneada (corte de ${fmtBRL(auditoria.limite_efetivo)}) e manter simulações what-if em cópias isoladas.`
+        }
+      ];
+
+      document.getElementById('gridRecomendacoes').innerHTML = cards.map(c => `
+        <div class="rounded-2xl border ${c.cor} p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide ${c.badge}">${c.area}</span>
+            <p class="text-sm text-slate-700 mt-3 leading-relaxed">${c.texto}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 text-xs text-slate-600">
+            <strong class="text-slate-800">Ação recomendada:</strong> ${c.acao}
+          </div>
+        </div>
+      `).join('');
+
+      estado.textoRecomendacoes = `RECOMENDAÇÕES EXECUTIVAS — ${estado.nomeFonte}\n\n` +
+        cards.map(c => `[${c.area}]\n- Diagnóstico: ${c.texto}\n- Ação: ${c.acao}`).join('\n\n');
+    }
+
+    function renderizarTabelaDados() {
+      const busca = document.getElementById('inputBuscaTabela').value.toLowerCase().trim();
+      const filtroStatus = document.getElementById('selectFiltroStatus').value;
+      const filtroOutlier = document.getElementById('selectFiltroOutlier').value;
+
+      const filtrados = estado.dfLimpo.filter(r => {
+        const matchBusca = !busca ||
+          String(r.pedido_id).includes(busca) ||
+          r.produto.toLowerCase().includes(busca) ||
+          r.categoria.toLowerCase().includes(busca);
+        const matchStatus = filtroStatus === 'Todos' || r.status === filtroStatus;
+        const matchOut = filtroOutlier === 'Todos' || r.flag_outlier_preco === filtroOutlier;
+        return matchBusca && matchStatus && matchOut;
+      });
+
+      document.getElementById('tbodyDadosLimpos').innerHTML = filtrados.map(r => {
+        const badgeOut = r.flag_outlier_preco === 'Sim'
+          ? 'bg-red-50 text-red-700 border border-red-200'
+          : r.flag_outlier_preco === 'Sem preço'
+            ? 'bg-amber-50 text-amber-700 border border-amber-200'
+            : 'bg-slate-100 text-slate-600';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2.5 font-semibold text-slate-900">#${r.pedido_id}</td>
+            <td class="px-4 py-2.5 text-slate-600">${r.data_pedido}</td>
+            <td class="px-4 py-2.5 font-medium text-slate-800">${r.produto}</td>
+            <td class="px-4 py-2.5 text-slate-600">${r.categoria}</td>
+            <td class="px-4 py-2.5 text-right">${r.quantidade !== null ? r.quantidade : '<span class="text-slate-400">N/A</span>'}</td>
+            <td class="px-4 py-2.5 text-right">${r.preco_unitario !== null ? fmtBRL(r.preco_unitario) : '<span class="text-slate-400">N/A</span>'}</td>
+            <td class="px-4 py-2.5 text-right font-semibold">${r.receita_bruta !== null ? fmtBRL(r.receita_bruta) : '<span class="text-slate-400">N/A</span>'}</td>
+            <td class="px-4 py-2.5 text-slate-700">${r.status}</td>
+            <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${badgeOut}">${r.flag_outlier_preco}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('lblContagemFiltrada').textContent = `Exibindo ${filtrados.length} de ${estado.dfLimpo.length} registros`;
+    }
+
+    // =====================================================================
+    // 6. AÇÕES DO USUÁRIO E EXPORTAÇÕES
+    // =====================================================================
+    function atualizarEstiloBotoesCenario(ativo) {
+      const b1 = document.getElementById('btnCenario1');
+      const b2 = document.getElementById('btnCenario2');
+      const onCls = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition cursor-pointer bg-teal-700 text-white border-teal-700 hover:bg-teal-800 shadow-sm';
+      const offCls = 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+      b1.className = ativo === 1 ? onCls : offCls;
+      b2.className = ativo === 2 ? onCls : offCls;
+    }
+
+    function carregarCenario1() {
+      estado.nomeFonte = 'vendas_brutas.csv';
+      estado.rawRows = parseCSVFlexivel(CSV_CENARIO_1);
+      estado.ajustesPreco = { 108: 129.90 };
+      estado.ajustesQtd = { 105: 1 };
+      document.getElementById('inputAjustesPreco').value = '108:129.90';
+      document.getElementById('inputAjustesQtd').value = '105:1';
+      atualizarEstiloBotoesCenario(1);
+      executarPipeline();
+      mostrarToast('Cenário 1 (vendas_brutas.csv) carregado.');
+    }
+
+    function carregarCenario2() {
+      estado.nomeFonte = 'vendas_cenario_2.csv';
+      estado.rawRows = parseCSVFlexivel(CSV_CENARIO_2);
+      estado.ajustesPreco = { 220: 3299.90 };
+      estado.ajustesQtd = { 211: 2 };
+      document.getElementById('inputAjustesPreco').value = '220:3299.90';
+      document.getElementById('inputAjustesQtd').value = '211:2';
+      atualizarEstiloBotoesCenario(2);
+      executarPipeline();
+      mostrarToast('Cenário 2 (vendas_cenario_2.csv) carregado.');
+    }
+
+    function aplicarSimulacao() {
+      estado.ajustesPreco = parseAjustesString(document.getElementById('inputAjustesPreco').value, 'float');
+      estado.ajustesQtd = parseAjustesString(document.getElementById('inputAjustesQtd').value, 'int');
+      executarPipeline();
+      mostrarToast('Simulação aplicada em cópia isolada.');
+    }
+
+    function limparAjustes() {
+      estado.ajustesPreco = {};
+      estado.ajustesQtd = {};
+      document.getElementById('inputAjustesPreco').value = '';
+      document.getElementById('inputAjustesQtd').value = '';
+      executarPipeline();
+      mostrarToast('Ajustes limpos. Simulações espelhando o bruto.');
+    }
+
+    function trocarAba(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+      document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+    }
+
+    function copiarRecomendacoes() {
+      const ta = document.createElement('textarea');
+      ta.value = estado.textoRecomendacoes;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        mostrarToast('Recomendações copiadas para a área de transferência!');
+      } catch (e) {
+        mostrarToast('Não foi possível copiar automaticamente.', 'erro');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function exportarCsvLimpoBR() {
+      const headers = ['pedido_id', 'data_pedido', 'produto', 'categoria', 'quantidade', 'preco_unitario', 'status', 'flag_outlier_preco', 'receita_bruta'];
+      const fmtDecBR = (v) => v === null || v === undefined ? '' : String(v.toFixed(2)).replace('.', ',');
+      const linhas = [headers.join(';')];
+      estado.dfLimpo.forEach(r => {
+        linhas.push([
+          r.pedido_id,
+          r.data_pedido,
+          r.produto,
+          r.categoria,
+          r.quantidade !== null ? r.quantidade : '',
+          fmtDecBR(r.preco_unitario),
+          r.status,
+          r.flag_outlier_preco,
+          fmtDecBR(r.receita_bruta),
+        ].join(';'));
+      });
+      const blob = new Blob(['\uFEFF' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vendas_limpas_excel_br.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      mostrarToast('CSV limpo (PT-BR) exportado!');
+    }
+
+    function exportarRelatorioHTML() {
+      const linhasCenarios = estado.cenarios.map(c =>
+        `<tr><td>${c.nome}</td><td style="text-align:right">${c.pedidos}</td><td style="text-align:right">${fmtBRL(c.receita)}</td><td style="text-align:right">${fmtBRL(c.delta)}</td></tr>`
+      ).join('');
+      const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório — ${estado.nomeFonte}</title>
+        <style>body{font-family:Inter,Arial,sans-serif;margin:32px;color:#0f172a}table{border-collapse:collapse;width:100%;margin-top:12px}th,td{border:1px solid #cbd5e1;padding:8px 12px}th{background:#f1f5f9;text-align:left}pre{background:#f8fafc;border:1px solid #e2e8f0;padding:16px;border-radius:8px;white-space:pre-wrap;font-family:inherit}</style>
+        </head><body><h1>E-commerce Analytics Studio — ${estado.nomeFonte}</h1>
+        <p><strong>Receita Oficial Válida:</strong> ${fmtBRL(estado.resumo.receitaOficial)} | <strong>Inflação por Outlier:</strong> ${fmtBRL(estado.resumo.inflacaoOutlier)}</p>
+        <h2>Comparativo de Cenários</h2>
+        <table><thead><tr><th>Cenário</th><th style="text-align:right">Pedidos</th><th style="text-align:right">Receita Total</th><th style="text-align:right">Delta vs. Oficial</th></tr></thead><tbody>${linhasCenarios}</tbody></table>
+        <h2>Recomendações por Área</h2><pre>${estado.textoRecomendacoes}</pre></body></html>`;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `relatorio_ecommerce_eda.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      mostrarToast('Relatório HTML exportado!');
+    }
+
+    // Listeners
+    document.getElementById('inputCsvLocal').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const rows = parseCSVFlexivel(String(ev.target.result));
+          estado.nomeFonte = file.name;
+          estado.rawRows = rows;
+          estado.ajustesPreco = {};
+          estado.ajustesQtd = {};
+          document.getElementById('inputAjustesPreco').value = '';
+          document.getElementById('inputAjustesQtd').value = '';
+          atualizarEstiloBotoesCenario(0);
+          executarPipeline();
+          mostrarToast(`Arquivo "${file.name}" carregado (${rows.length} linhas).`);
+        } catch (err) {
+          mostrarToast(err.message, 'erro');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    });
+
+    document.getElementById('sliderFatorOutlier').addEventListener('input', (e) => {
+      estado.fatorOutlier = Number(e.target.value);
+      document.getElementById('lblFatorOutlier').textContent = estado.fatorOutlier.toFixed(1);
+      executarPipeline();
+    });
+
+    document.getElementById('inputBuscaTabela').addEventListener('input', renderizarTabelaDados);
+    document.getElementById('selectFiltroStatus').addEventListener('change', renderizarTabelaDados);
+    document.getElementById('selectFiltroOutlier').addEventListener('change', renderizarTabelaDados);
+
+    // Inicialização
+    window.addEventListener('DOMContentLoaded', () => {
+      carregarCenario1();
+    });
+  </script>
+</body>
+</html>

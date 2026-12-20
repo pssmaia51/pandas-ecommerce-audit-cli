@@ -1,0 +1,31 @@
+{
+  "executado_em": "2026-12-20T14:13:29",
+  "arquivo_origem": "C:\\DSA\\Cap09\\Meus-Documentos\\saida_vendas\\vendas_cenario_2.csv",
+  "auditoria": {
+    "linhas_brutas": 25,
+    "linhas_limpas": 24,
+    "duplicatas_removidas": 1,
+    "datas_invalidas_nat": 0,
+    "limite_preco_efetivo": 3615.3,
+    "qtd_outliers": 2,
+    "qtd_sem_receita": 2
+  },
+  "ajustes_preco": {
+    "220": 3299.9
+  },
+  "ajustes_qtd": {
+    "211": 2
+  },
+  "round_trip": {
+    "status": "OK",
+    "linhas_reimportadas": 24
+  },
+  "arquivos_gerados": [
+    "cenarios_vendas_excel_br.csv",
+    "manifesto_execucao.json",
+    "relatorio_ecommerce_eda.html",
+    "status_entrega_pct.png",
+    "tendencia_diaria_receita.png",
+    "vendas_limpas_excel_br.csv"
+  ]
+}
